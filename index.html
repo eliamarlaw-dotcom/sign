@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="מסמך לחתימה">
+<title>מסמך לחתימה</title>
+<style>
+body{margin:0;font-family:Arial,"Segoe UI",sans-serif;background:#f4f5f7;color:#1b1f24}
+.box{max-width:520px;margin:18vh auto 0;padding:24px;text-align:center;font-size:18px;line-height:1.6}
+.spin{width:36px;height:36px;margin:0 auto 16px;border:4px solid #d0d5dc;border-top-color:#1a5fb4;border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+button{margin-top:16px;font-size:18px;padding:12px 24px;border:0;border-radius:10px;background:#1a5fb4;color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<!--
+  דף פתיחה למנוע החתימה באצבע. אין בו שום פרט של לקוח: הוא מושך את דף החתימה מתיבת הקבלה
+  (?d=<מזהה>&raw=1), בלי עוגיות, ומציג אותו. התיבה מחזירה רק דף שיושב בתיקיית דפי החתימה.
+  הדף נבנה בידי receiver.py shell. אל תערכו ידנית את כתובת התיבה.
+-->
+<div class="box">
+  <div class="spin" id="spin"></div>
+  <div id="msg">טוען את המסמך לחתימה…</div>
+  <button id="retry" type="button" hidden>לנסות שוב</button>
+</div>
+<noscript><div class="box">כדי לחתום צריך לפתוח את הקישור בדפדפן שמריץ JavaScript, למשל ספארי או כרום.</div></noscript>
+<script>
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxdsP7hamm0XZNNRZc91Syk20CfzbGuq4cyyihouIuO9gGsgqptcaLJRg6h8c4a-xU/exec';
+  var ID_RE = /^[\w-]{20,100}$/;
+  var INVALID = 'הקישור אינו תקף, או שהמסמך הוסר. פנו למי ששלח לכם את הקישור.';
+  var FAILED = 'לא הצלחנו לטעון את המסמך. בדקו את החיבור לאינטרנט ולחצו "לנסות שוב".';
+  var spin = document.getElementById('spin'), msg = document.getElementById('msg'), retry = document.getElementById('retry');
+  function fileId() { var m = /[?&#]d=([\w-]+)/.exec(location.search + location.hash); return m ? m[1] : ''; }
+  function show(text, canRetry) { spin.hidden = true; msg.textContent = text; retry.hidden = !canRetry; }
+  function load() {
+    var id = fileId();
+    if (!ID_RE.test(id)) { show(INVALID, false); return; }
+    spin.hidden = false; msg.textContent = 'טוען את המסמך לחתימה…'; retry.hidden = true;
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+    // credentials:'omit' is the point of this page: with no Google cookies the box runs for an anonymous
+    // visitor, so no account is chosen and a phone signed in to Google is not sent to /macros/u/1/
+    fetch(ENDPOINT + '?d=' + encodeURIComponent(id) + '&raw=1',
+          { credentials: 'omit', redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+      .then(function (html) {
+        clearTimeout(timer);
+        if (!/^\s*<!DOCTYPE html/i.test(html)) { show(INVALID, false); return; }
+        html = html.replace(/<head([^>]*)>/i, '<head$1><meta name="referrer" content="no-referrer">');
+        document.open(); document.write(html); document.close();
+      })
+      .catch(function () { clearTimeout(timer); show(FAILED, true); });
+  }
+  retry.addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>
