@@ -1,6 +1,0 @@
-body{font-family:system-ui,Arial,sans-serif;background:#f6f6f4;margin:0;color:#1d1d1b}
-main{max-width:30rem;margin:4rem auto;background:#fff;border:1px solid #ddd;border-radius:.5rem;padding:1.5rem 2rem}
-h1{font-size:1.2rem;margin-top:0}label{display:block;margin-top:1rem;font-weight:600}
-input{width:100%;box-sizing:border-box;padding:.5rem;margin-top:.25rem;font-family:monospace;direction:ltr}
-.row{display:flex;gap:.5rem;margin-top:1rem}button{padding:.5rem 1rem;border:0;border-radius:.3rem;background:#1f5f3f;color:#fff;cursor:pointer}
-button.secondary{background:#ddd;color:#1d1d1b}.error{color:#a00}
